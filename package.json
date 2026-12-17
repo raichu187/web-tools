@@ -1,0 +1,15 @@
+{
+  "name": "web-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --check tools/sizely/app.js && node --check tools/sizely/engine.js && node build.mjs && node --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@mediabunny/aac-encoder": "1.66.8",
+    "mediabunny": "1.66.8"
+  }
+}

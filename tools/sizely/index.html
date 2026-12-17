@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Shrink an image or video to a target size in KB or MB. Preview the result and download it without uploading your media.">
+<meta property="og:title" content="Sizely · Image &amp; video compressor">
+<meta property="og:description" content="Set a size limit and compress images or videos in your browser for free.">
+<meta property="og:type" content="website">
+<title>Sizely · Image &amp; video compressor</title>
+<link rel="icon" href="./mark.svg">
+<link rel="preload" href="./dmsans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+ <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.8 12.6C-2 6 6 0 11 5.1l1 1 1-1C18 0 26 6 20.2 12.6Z"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.6c-1 .6-1.6 1-1.6 2.2M12 17h.01"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2a9 9 0 1 0 10.8 10.8Z"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v1.5"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v2M3 18l2-6a2 2 0 0 1 2-1.5h14a1 1 0 0 1 1 1.3L20 18a2 2 0 0 1-2 1.5H5A2 2 0 0 1 3 18Z"/></symbol>
+ <symbol id="compress" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="status" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12 3 3 5-6"/></symbol>
+</svg>
+<header><div class="bar">
+ <div class="brand"><img src="./mark.svg" width="36" height="36" alt="">Sizely</div>
+ <div class="tools"><button id="guide"><svg><use href="#help"/></svg>How it works</button><span></span>
+ <button class="icon" id="theme" title="Switch to dark mode" aria-label="Switch to dark mode"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<main>
+ <h1>Image <span>&amp;</span> video compressor</h1>
+ <p class="lead">Set a target size and compress your file right in your browser.</p>
+ <section class="workspace" aria-label="File compressor">
+  <input id="file" type="file" hidden accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.mp4,.mov,.webm">
+  <div id="drop">
+   <div id="empty">
+    <img class="art" src="./media.svg" width="200" height="140" alt="" draggable="false">
+    <h2>Drag &amp; drop your file here</h2>
+    <button id="browse"><svg><use href="#folder"/></svg>Choose file</button>
+    <p class="formats">JPG, PNG, WebP <span>·</span> MP4, MOV, WebM</p>
+   </div>
+   <div id="selected" hidden>
+    <button id="clear" class="icon" aria-label="Remove file" title="Remove file"><svg><use href="#close"/></svg></button>
+    <div id="preview"></div>
+    <strong id="filename"></strong>
+    <div id="fileinfo"></div>
+    <button id="change">Change file</button>
+   </div>
+  </div>
+  <form id="settings" novalidate>
+   <fieldset id="fields">
+    <label for="amount">Target size</label>
+    <div class="number"><input id="amount" type="number" inputmode="decimal" min="0" step="any" value="1" required>
+     <div class="select"><select aria-label="Size unit" id="unit"><option>KB</option><option selected>MB</option><option>GB</option></select><svg><use href="#down"/></svg></div>
+    </div>
+    <div id="presets" role="group" aria-label="Preset sizes">
+     <button type="button">100 KB</button><button type="button">500 KB</button><button type="button" aria-pressed="true">1 MB</button><button type="button">5 MB</button>
+    </div>
+    <label for="format">Output format</label>
+    <div class="select output"><select id="format"><option value="auto">Auto (recommended)</option></select><svg><use href="#down"/></svg></div>
+    <label id="sound" hidden><input type="checkbox" id="mute"> Remove audio</label>
+   </fieldset>
+   <p id="note" hidden></p>
+   <p id="error" role="alert" hidden></p>
+   <div id="progress" role="status" hidden><div><span id="stage"></span><span id="percent"></span></div><progress max="1" value="0"></progress></div>
+   <div id="result" hidden role="status"><svg><use href="#status"/></svg><div><b id="outsize"></b><span id="details"></span></div></div>
+   <button class="mainbtn" id="start"><svg><use href="#compress"/></svg>Compress file</button>
+   <button class="mainbtn" id="cancel" type="button" hidden>Cancel</button>
+   <a class="mainbtn" id="save" hidden download><svg><use href="#download"/></svg>Download file</a>
+   <button id="reset" hidden type="button">Compress another file</button>
+  </form>
+ </section>
+ <p class="privacy"><svg><use href="#lock"/></svg> Your files stay on your device. Nothing is uploaded.</p>
+ <footer>Built by <a href="https://github.com/raichu187" target="_blank" rel="noopener noreferrer">@raichu187</a><span aria-hidden="true">·</span><button id="support"><svg><use href="#heart"/></svg>Support Sizely</button></footer>
+</main>
+<dialog aria-labelledby="title">
+ <div class="row"><h2 id="title">How it works</h2><button id="dismiss" class="icon" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <h3>Choose a file</h3><p>Select one still image or video. Your file stays in this browser and your original stays untouched.</p>
+ <h3>Set the maximum file size</h3><p>Choose a preset or type a number. 1 MB equals 1,000 KB. Auto keeps files that already fit. Otherwise it chooses a format your browser can encode.</p>
+ <h3>Compress and download</h3><p>Sizely adjusts quality and may reduce resolution to fit. It checks the final size before enabling download. When the result is ready, you can preview it or try a different size.</p>
+ <p>Video support depends on your device and codecs. Keep this tab open until processing finishes. Only the main video and audio tracks are included.</p>
+</dialog>
+<dialog id="supportPanel" aria-labelledby="supportTitle">
+ <div class="row"><h2 id="supportTitle">Support Sizely</h2><form method="dialog"><button class="icon" aria-label="Close"><svg><use href="#close"/></svg></button></form></div>
+ <p>Help more people meet file size limits without uploading their photos or videos. Share Sizely, star the project on GitHub or sponsor work on a feature you need.</p>
+ <a id="github" class="mainbtn" href="https://github.com/raichu187/web-tools" target="_blank" rel="noopener noreferrer">View project on GitHub</a>
+ <p class="sponsorLink"><a href="https://github.com/raichu187/web-tools/issues/new?template=sponsorship.md" target="_blank" rel="noopener noreferrer">Discuss sponsorship on GitHub</a></p>
+ <button id="shareTool">Copy tool link</button>
+ <p role="status" id="copied" hidden></p>
+</dialog>
+</body>
+</html>
